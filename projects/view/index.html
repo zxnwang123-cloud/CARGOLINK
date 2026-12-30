@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CargoLink</title>
+<link rel="preconnect" href="https://fqvrggkhcummmjmisipd.supabase.co" crossorigin>
+<link rel="icon" type="image/png" sizes="64x64" href="../../assets/images/favicon.8f8cb2aa1a.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#17122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CargoLink">
+<link rel="apple-touch-icon" href="../../assets/images/cargolink.6d797ad8f0.png">
+<meta name="cargolink-root" content="../../">
+<link rel="stylesheet" href="../../assets/css/base.507cdbb90e.css">
+<link rel="stylesheet" href="../../assets/css/workspace.867963a8c6.css">
+<link rel="stylesheet" href="../../assets/css/operations.0d2ebb2300.css">
+<link rel="stylesheet" href="../../assets/css/responsive.db47734db2.css">
+<script defer src="../../assets/js/core.84a3ab913d.js"></script>
+<script defer src="../../assets/js/inventory.9d1b64d7a1.js"></script>
+<script defer src="../../assets/js/communications.468f07a880.js"></script>
+<script defer src="../../assets/js/workspaces.e8533faf39.js"></script>
+<script defer src="../../assets/js/departments.dd29ae1bc5.js"></script>
+<script defer src="../../assets/js/teams.6a1d78bb73.js"></script>
+<script defer src="../../assets/js/projects.6bf7681a0e.js"></script>
+<script defer src="../../assets/js/ledgers.0a8d82675b.js"></script>
+<script defer src="../../assets/js/interface.74e8c2fcde.js"></script>
+<script defer src="../../assets/js/routes.a36bb6d1ba.js"></script>
+<script defer src="../../assets/js/supabase.400485b572.js"></script>
+</head>
+<body>
+<noscript>CargoLink needs JavaScript. Please enable it and reload the page.</noscript>
+<main id="loginPage" class="login">
+  <section class="brand">
+    <div class="brandTopSpacer" aria-hidden="true"></div>
+    <div>
+      <div class="logo" role="img" aria-label="CargoLink logo"></div>
+      <h1 data-k="system">CargoLink</h1>
+      <p class="brandSlogan" data-k="brandSlogan">One Platform. Connected Operations.</p>
+      <div class="company" data-k="company">Jinxi Green Building Technology (Tianjin) Co., Ltd</div>
+      <p class="desc" data-k="desc">Welcome to the cargo project management system.</p>
+      <div class="creators"><b data-k="createdByLabel">Created by</b><div class="people"><div class="person hasCreatorPhoto"><img class="creatorAvatar" src="../../assets/images/creator-1.c6a0435cb9.webp" alt="Zixuan avatar"><span data-k="creatorZixuan">Wang Zixuan</span></div><div class="person hasCreatorPhoto"><img class="creatorAvatar" src="../../assets/images/creator-2.c7ac21743a.webp" alt="Javier avatar"><span data-k="creatorJavier">Lim Junxi Javier</span></div><div class="person hasCreatorPhoto"><img class="creatorAvatar" src="../../assets/images/creator-3.3a80da2a19.webp" alt="Adam avatar"><span data-k="creatorAdam">Adam Liew Jia Rong</span></div><div class="person hasCreatorPhoto"><img class="creatorAvatar" src="../../assets/images/creator-4.6e2c63a63c.webp" alt="Miao Ling avatar"><span data-k="creatorMiaoling">Toh Miao Ling</span></div></div></div>
+    </div>
+  </section>
+  <section class="loginBox">
+    <div class="top"><label class="lang"><input id="lang" type="checkbox" checked><span class="zh">中文</span><span class="en">EN</span><i></i></label></div>
+    <div class="form">
+      <h2 id="title" data-k="staffTitle">Staff Login</h2>
+      <p id="sub"></p>
+      <div class="rolePick"><button id="staffTab" class="active" type="button" data-k="staffLoginBtn">Staff Login</button><button id="clientTab" type="button" data-k="clientLoginBtn">Client Login</button></div>
+      <div id="err" class="err" data-k="error">Invalid username or password.</div>
+      <form id="loginForm" method="post">
+        <div class="group"><label data-k="userLabel">Username</label><div class="field"><span class="icon">👤</span><input id="user" autocomplete="username" maxlength="64" data-p="userPh" required></div></div>
+        <div class="group"><label data-k="passLabel">Password</label><div class="field"><span class="icon">🔒</span><input id="pass" autocomplete="current-password" maxlength="128" type="password" data-p="passPh" required></div></div>
+<div id="cloudFirst" hidden>
+          <p data-cl-en="Choose a private password of at least 12 characters to replace your temporary password." data-cl-zh="请设置至少 12 个字符的个人密码，替换临时密码。"></p>
+          <label><span data-cl-en="New password" data-cl-zh="新密码"></span><input id="cloudNew" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>
+          <label><span data-cl-en="Confirm password" data-cl-zh="确认密码"></span><input id="cloudRepeat" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>
+          <button type="button" id="cancelFirst" data-cl-en="Back to login" data-cl-zh="返回登录"></button>
+        </div>
+        <button class="btn" id="loginSubmit" disabled data-k="login" type="submit">Login</button>
+      </form>
+      <button id="openReq" class="btn alt hide" data-k="createClientBtn">Create Account</button>
+    </div>
+  </section>
+</main>
+<main id="systemPage" class="app hide">
+  <aside class="side">
+    <div class="sideHead"><div class="sideLogo" role="img" aria-label="CargoLink logo"></div><div><b>CargoLink</b><small id="roleLabel">Admin OA Prototype</small></div></div>
+    <div class="nav">
+      <button id="chatBtn" class="chatNavBtn" type="button" title="Chat">💬<span id="chatUnreadBadge" class="navBadge hide">0</span></button><button id="notifBtn" class="notifNavBtn" type="button" title="Notifications">🔔<span id="notifBadge" class="navBadge hide">0</span></button><button id="calendarBtn" class="calNavBtn" type="button" title="Calendar">📅</button>
+      <button id="dashBtn" class="active" data-k="dashboard">Dashboard</button>
+      <button id="procurementItemsBtn" class="hide" data-k="procurementItems">Procurement Items</button>
+      <button id="projectCreateBtn" class="hide" data-k="projectCreationTab">Project Creation</button>
+      <div id="tasksDropdown" class="navDropdown hide"><button id="tasksMenuBtn" type="button" class="tasksDropdownBtn"><span class="tasksLabel" data-k="tasksTab">Tasks</span><span class="dropdownChevron">▾</span></button><div id="tasksDropdownMenu" class="navDropdownMenu glassDropdown"><button id="ongoingBtn" type="button" data-k="ongoingTab">Ongoing Tasks</button><button id="completedBtn" type="button" data-k="completedTab">Completed Tasks</button></div></div>
+      <div id="manageAssignDropdown" class="navDropdown hide"><button id="manageAssignBtn" type="button" class="tasksDropdownBtn"><span class="tasksLabel" data-k="manageAssignments">Manage Assignments</span><span id="manageAssignBadge" class="navBadge hide">0</span><span class="dropdownChevron">▾</span></button><div id="manageAssignDropdownMenu" class="navDropdownMenu glassDropdown manageAssignDropdownMenu"></div></div>
+      <button id="accBtn" data-k="accounts">Account Management</button>
+      <button id="reqBtn" data-k="requests">Client Requests</button>
+      <button id="bindClientBtn" class="btn mini hide" data-k="clientAccountLink">Bind Client Account</button>
+      <label class="lang"><input id="adminLang" type="checkbox" checked><span class="zh">中文</span><span class="en">EN</span><i></i></label>
+    </div>
+  </aside>
+  <section class="adminMain">
+    <header class="adminHeader">
+      <div class="adminTop">
+        <div><h2 id="adminTitle">Admin Dashboard</h2><p id="adminSub">Manage staff accounts, monitor projects and coordinate departments.</p></div>
+        <div class="adminActions"><button type="button" id="cloudStatus"><span aria-live="polite">Supabase</span></button><button id="logout" class="btn mini" data-k="logout">Logout</button></div>
+      </div>
+    </header>
+    <div id="content" class="content"></div>
+  </section>
+</main>
+<div id="modal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="clientRequestTitle">Request Client Account</h2><p class="muted" data-k="clientRequestSub">Submit details for Sales approval.</p></div><button id="close" class="close">×</button></div><div id="msg" class="msg"></div><form id="requestForm"><div class="group"><label data-k="clientCompanyLabel">Client Company</label><div class="field"><span class="icon">🏢</span><input id="company" data-p="clientCompanyPh" required></div></div><div class="group"><label data-k="clientEmailLabel">Client Email</label><div class="field"><span class="icon">✉️</span><input id="email" type="email" data-p="clientEmailPh" required></div></div><div class="group"><label data-k="projectIdLabel">Project ID</label><div class="field"><span class="icon">🆔</span><input id="project" data-p="projectIdPh" autocomplete="off" placeholder="Auto-filled from verification code"></div></div><div class="group"><label data-k="clientUserLabel">Username</label><div class="field"><span class="icon">👤</span><input id="reqUser" data-p="clientUserPh" required></div></div><div class="group"><label data-k="clientPassLabel">Password</label><div class="field"><span class="icon">🔑</span><input id="reqPass" type="password" data-p="clientPassPh" required></div></div><div class="group clientVerifyGroup"><label data-k="clientVerificationCode">6-Character Verification Code</label><div class="field"><span class="icon">🛡️</span><input id="clientVerifyCode" maxlength="32" minlength="6" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" data-p="clientVerificationCodePh" required></div><small id="cloudCodeFeedback" role="status"></small><small class="clientVerifyHint" data-k="clientVerificationHelp">Paste the code provided by Sales. The Project ID is filled automatically; the code is valid for 24 hours.</small></div><button class="btn" data-k="requestBtn">Create &amp; Bind Account</button></form></div></div>
+<div id="confirmModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 id="confirmTitle">Please Confirm</h2><p id="confirmText" class="muted">Confirm action?</p></div><button id="confirmClose" class="close">×</button></div><div class="confirmActions"><button id="confirmNo" class="btn alt" type="button">Cancel</button><button id="confirmYes" class="btn" type="button">Confirm</button></div></div></div>
+<div id="resetPwModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="resetPasswordTitle">Reset Account Password</h2><p id="resetPwUser" class="muted"></p></div><button id="resetPwClose" class="close">×</button></div><div id="resetPwMsg" class="msg"></div><form id="resetPwForm"><div class="group"><label data-k="newPasswordOnly">New Password</label><div class="field"><span class="icon">🔑</span><input id="resetPwInput" type="password" data-p="newPasswordPh" required></div></div><button class="btn" data-k="resetPassword">Reset Password</button></form></div></div>
+<div id="calendarModal" class="modal"><div class="modalCard calendarModalCard"><div class="modalTop"><div><h2 data-k="calendar">Calendar View</h2><p class="muted" id="calendarSub"></p></div><button id="calendarClose" class="close">×</button></div><div id="calendarModalBody"></div></div></div>
+<div id="calItemModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 id="calItemTitle" data-k="addCalendarItem">Add Event</h2><p class="muted" data-k="calendar">Calendar View</p></div><button id="calItemClose" class="close">×</button></div><div id="calItemMsg" class="msg"></div><form id="calItemForm"><div class="group"><label data-k="eventTitle">Event Title</label><div class="field"><span class="icon">📝</span><input id="calTitle" required></div></div><div class="group"><label data-k="eventDate">Event Date</label><div class="field"><span class="icon">📅</span><input id="calEventDate" type="date" required></div></div><div class="group"><label data-k="eventTime">Event Time</label><div class="field"><span class="icon">🕒</span><input id="calEventTime" type="time"></div></div><div class="group"><label data-k="eventLocation">Location</label><div class="field"><span class="icon">📍</span><input id="calLocation" data-p="eventLocationPh"></div></div><div class="group"><label data-k="personInCharge">Person In Charge</label><div class="field"><span class="icon">👤</span><input id="calPerson" data-p="personPh"></div></div><div class="group full"><label data-k="whoInvolved">Who's Involved</label><button id="openCalInvolvedBtn" data-k="manageInvolvedPeople" class="btn mini alt" type="button" style="margin-top:0">Add People Involved</button><div id="calInvolvedSummary" class="participantChips" style="margin-top:10px"></div></div><div class="group"><label data-k="reminder">Reminder</label><div class="field"><span class="icon">⏰</span><select id="calReminder"><option value="" data-k="noReminder">No Reminder</option><option value="10" data-k="remind10">10 minutes before</option><option value="30" data-k="remind30">30 minutes before</option><option value="1440" data-k="remind1d">1 day before</option></select></div></div><div class="group"><label data-k="remarks">Remarks</label><div class="field"><span class="icon">📝</span><input id="calRemarks" data-p="remarksPh"></div></div><button class="btn" data-k="saveItem">Save Event</button></form></div></div>
+<div id="calInvolvedModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="manageInvolvedPeople">Add People Involved</h2><p class="muted" data-k="whoInvolved">Who's Involved</p></div><button id="calInvolvedClose" class="close">×</button></div><div class="group"><div id="calInvolvedSearchWrap" class="chatSearchMini expanded" style="width:100%"><span class="searchMiniIcon">🔎</span><input id="calInvolvedSearchInput" data-p="searchInvolvedPh" aria-label="Search involved users"></div></div><div id="calInvolvedList" class="managerPicker"></div><div class="confirmActions"><button id="calInvolvedCancel" type="button" class="btn alt" data-k="cancelEdit">Cancel Edit</button><button id="calInvolvedSave" type="button" class="btn" data-k="saveChanges">Save Changes</button></div></div></div>
+<div id="dayModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 id="dayTitle">Day Schedule</h2><p id="daySub" class="muted"></p></div><button id="dayClose" class="close">×</button></div><div id="dayBody"></div></div></div>
+<div id="participantsModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 id="participantsModalTitle">View Chat Participants</h2><p class="muted">All users involved in this task communication</p></div><div class="participantModalActions"><button id="participantsAddBtn" class="btn mini hide" type="button" data-k="editParticipants">Edit Participants</button><button id="participantsClose" class="close">×</button></div></div><div id="participantsBody"></div></div></div>
+<div id="editParticipantsModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="editParticipants">Edit Participants</h2><p class="muted" data-k="editParticipantsSub">Add or remove extra participants for this task.</p></div><button id="editParticipantsClose" class="close">×</button></div><div id="editParticipantsMsg" class="msg"></div><div class="group"><label data-k="participants">Participants</label><div id="editParticipantsList" class="managerPicker"></div></div><div class="confirmActions"><button type="button" class="btn alt" onclick="closeEditParticipantsModal()" data-k="cancelEdit">Cancel Edit</button><button type="button" class="btn" onclick="saveEditedParticipants()" data-k="saveChanges">Save Changes</button></div></div></div>
+<div id="addParticipantModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="addParticipant">Add Participant</h2><p class="muted" data-k="selectManagers">Select Manager(s)</p></div><button id="addParticipantClose" class="close">×</button></div><div id="addParticipantMsg" class="msg"></div><form id="addParticipantForm"><div id="addParticipantList" class="managerPicker"></div><button id="addParticipantSubmit" class="btn" data-k="addParticipant">Add Participant</button></form></div></div>
+<div id="globalChatModal" class="modal"><div class="modalCard calendarModalCard"><div class="modalTop"><div><h2 id="globalChatTitle">Account Chat</h2><p class="muted" id="globalChatSub">Chat with other accounts in the system.</p></div><button id="globalChatClose" class="close">×</button></div><div id="globalChatBody"></div></div></div>
+<div id="groupChatModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="newGroupChat">New Group Chat</h2><p class="muted" data-k="selectGroupMembers">Select Group Members</p></div><button id="groupChatClose" class="close">×</button></div><div id="groupChatMsg" class="msg"></div><form id="groupChatForm"><div class="group"><label data-k="groupName">Group Name</label><div class="field"><span class="icon">👥</span><input id="groupChatName" data-p="groupNamePh" required></div></div><div class="group"><label data-k="selectGroupMembers">Select Group Members</label><div id="groupChatMembers" class="managerPicker"></div></div><button class="btn" data-k="createGroupChat">Create Group</button></form></div></div>
+<div id="groupMembersModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="manageGroupMembers">Manage Members</h2><p id="groupMembersSub" class="muted"></p></div><button id="groupMembersClose" class="close">×</button></div><div id="groupMembersMsg" class="msg"></div><div class="group"><label data-k="groupMembers">Members</label><div id="groupMembersCurrent" class="managerPicker"></div></div><form id="groupMembersAddForm"><div class="group"><div class="groupMembersAddTop"><label data-k="addGroupMembers">Add Members</label><div id="groupMembersSearchWrap" class="chatSearchMini"><span class="searchMiniIcon">🔎</span><input id="groupMembersSearchInput" data-p="searchUserPh" aria-label="Search members"></div></div><div id="groupMembersAddList" class="managerPicker"></div></div><button class="btn" data-k="addGroupMembers">Add Members</button></form></div></div>
+<div id="managerTaskModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="addNewTask">Assign Task</h2><p class="muted" data-k="managerSub">View project tasks assigned by Sales and complete them when done.</p></div><button id="managerTaskClose" class="close">×</button></div><div id="managerTaskMsg" class="msg"></div><form id="managerTaskForm"><div class="group"><label data-k="selectProjectJob">Select Project Job</label><div class="field"><span class="icon">📦</span><select id="managerTaskSalesJob" required></select></div></div><div class="group"><label data-k="assignTo">Assign To</label><div id="managerTaskAssignList" class="managerPicker"></div></div><button id="managerTaskSubmit" class="btn" data-k="addNewTask">Assign Task</button></form></div></div>
+<div id="bindClientModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="editClientBinding">Edit Client Binding</h2><p id="bindClientTaskLabel" class="muted"></p></div><div class="bindClientModalActions"><div id="bindClientSearchWrap" class="chatSearchMini"><span class="searchMiniIcon">🔎</span><input id="bindClientSearchInput" data-p="searchClientPh" aria-label="Search client"></div><button id="bindClientClose" class="close">×</button></div></div><div id="bindClientMsg" class="msg"></div><form id="bindClientForm"><div class="group"><label data-k="selectClientAccount">Select Client Account</label><div id="bindClientList" class="managerPicker"></div><p id="bindClientNoMatch" class="muted bindClientHint hide" data-k="noMatchingAccounts">No matching users found.</p></div><button id="bindClientSubmit" class="btn" data-k="rebindClient">Rebind Client</button></form></div></div>
+<div id="notificationsModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="notificationCenter">Notifications</h2><p class="muted" data-k="notificationCenter">Notifications</p></div><div class="participantModalActions"><button id="notificationsClearAll" class="btn mini alt" type="button" data-k="clearAllNotifications">Clear All</button><button id="notificationsClose" class="close">×</button></div></div><div id="notificationsBody"></div></div></div>
+<div id="cargoUpdatesModal" class="modal"><div class="modalCard"><div class="modalTop"><div><h2 data-k="cargoUpdateHistory">All Project Updates</h2><p class="muted" data-k="cargoUpdateHistorySub">View the full project update history.</p></div><button id="cargoUpdatesClose" class="close">×</button></div><div id="cargoUpdatesBody"></div></div></div>
+<div id="keyInfoModal" class="modal"><div class="modalCard calendarModalCard"><div class="modalTop"><div><h2 data-k="keyInformation">Key Information</h2><p class="muted" data-k="keyInformationSub">View separated client, item, driver, and shipment details.</p></div><div class="keyInfoModalActions"><button id="keyInfoPdfBtn" class="btn mini alt" type="button" data-k="downloadReport">Download Report</button><button id="keyInfoEditBtn" class="btn mini alt" type="button" data-k="edit">Edit</button><button id="keyInfoCancelBtn" class="btn mini alt hide" type="button" data-k="cancelEdit">Cancel Edit</button><button id="keyInfoClose" class="close">×</button></div></div><div id="keyInfoBody"></div></div></div>
+<div id="reportLanguageModal" class="modal"><div class="modalCard reportLanguageCard"><div class="modalTop"><div><h2>Choose Report Language</h2><p class="muted">选择报告语言</p></div><button id="reportLanguageClose" class="close" type="button">×</button></div><p class="reportLanguageIntro">Select the language to be used throughout the downloaded project report.<br>请选择下载项目报告所使用的语言。</p><div class="reportLanguageOptions"><button class="reportLanguageOption" type="button" onclick="confirmProjectReportLanguage('en')"><span class="reportLanguageIcon">EN</span><span><b>English Report</b><small>Download all headings and labels in English.</small></span></button><button class="reportLanguageOption" type="button" onclick="confirmProjectReportLanguage('zh')"><span class="reportLanguageIcon">中</span><span><b>中文报告</b><small>以中文下载所有标题和资料标签。</small></span></button></div><label class="reportChatLogOption" for="reportIncludeChatLog"><input id="reportIncludeChatLog" type="checkbox"><span class="reportChatLogText"><b>Include Project Chat History <span>/ 包含项目聊天记录</span></b><small>Add the project chat log as a separate page in the PDF.</small></span></label><div class="reportLanguageFootnote">The selected language only applies to the PDF report and will not change the current system language.<br>所选语言只适用于 PDF 报告，不会更改系统当前语言。</div></div></div>
+<div id="adminTaskAssignmentModal" class="modal" aria-hidden="true">
+  <div class="modalCard">
+    <div class="modalHead"><h3 id="adminTaskAssignmentTitle">Assign Worker</h3><button id="adminTaskAssignmentClose" class="x" type="button">×</button></div>
+    <div id="adminTaskAssignmentMeta" class="muted" style="margin-bottom:12px"></div>
+    <div id="adminTaskAssignmentList" class="adminTaskAssignmentList"></div>
+    <div id="adminTaskAssignmentMsg" class="msg"></div>
+    <div style="display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
+      <button id="adminTaskAssignmentCancel" class="btn alt" type="button">Cancel</button>
+      <button id="adminTaskAssignmentSave" class="btn" type="button">Save Assignment</button>
+    </div>
+  </div>
+</div>
+<div id="adminOverrideModal" class="modal">
+  <div class="modalCard">
+    <div class="modalHead">
+      <div><h3 id="adminOverrideTitle">Admin Override</h3><p id="adminOverrideProjectMeta" class="muted"></p></div>
+      <button id="adminOverrideClose" class="x" type="button">×</button>
+    </div>
+    <div class="adminOverrideCurrent"><span id="adminOverrideCurrentLabel">Current Stage</span><b id="adminOverrideCurrentStage">-</b></div>
+    <div class="group"><label id="adminOverrideTargetLabel">Override / Return To Stage</label><select id="adminOverrideTargetStage"></select></div>
+    <div class="group"><label id="adminOverrideReasonLabel">Reason for Override</label><textarea id="adminOverrideReason" rows="4" placeholder="Explain why this override or correction is required" required></textarea></div>
+    <div id="adminOverrideWarning" class="adminOverrideWarning">Existing project data will be kept. After applying the override, Admin can use that department's work form to correct or complete the information.</div>
+    <div id="adminOverrideMsg" class="msg"></div>
+    <div class="modalActions"><button id="adminOverrideCancel" class="btn alt" type="button">Cancel</button><button id="adminOverrideApply" class="btn" type="button">Apply Admin Override</button></div>
+  </div>
+</div>
+<div id="projectUndoRedoModal" class="modal">
+  <div class="modalCard">
+    <div class="modalTop"><div><h3 id="projectUndoRedoTitle">Project Undo / Redo</h3><p id="projectUndoRedoMeta" class="muted"></p></div><button id="projectUndoRedoClose" class="close" type="button">×</button></div>
+    <div class="undoRedoNote" id="projectUndoRedoHelp">Use Undo when a department submits the wrong update or document. Redo reapplies the most recently undone change. Every Undo/Redo action is retained in the project audit log and PDF report.</div>
+    <div class="undoRedoSummary">
+      <div class="undoRedoRow"><b id="projectUndoLabel">Undo latest change</b><small id="projectUndoInfo">No change available to undo.</small></div>
+      <div class="undoRedoRow"><b id="projectRedoLabel">Redo last undo</b><small id="projectRedoInfo">No change available to redo.</small></div>
+    </div>
+    <div class="group"><label id="projectUndoRedoNoteLabel">Note (optional)</label><textarea id="projectUndoRedoReason" placeholder="Example: Manufacturing uploaded the wrong document"></textarea></div>
+    <div class="undoRedoActions"><button id="projectUndoBtn" class="btn alt" type="button">↶ Undo</button><button id="projectRedoBtn" class="btn alt" type="button">↷ Redo</button></div>
+    <div class="undoRedoHistory" id="projectUndoRedoHistory"></div>
+  </div>
+</div>
+<dialog id="cloudDialog" aria-labelledby="cloudName">
+ <div class="cloudHeading"><h3 id="cloudName">Supabase</h3><button type="button" class="close" id="cloudClose" aria-label="Close">×</button></div>
+ <p id="cloudInfo"></p>
+ <button id="cloudRetry" class="btn" type="button" data-cl-en="Retry sync" data-cl-zh="重新同步" hidden></button>
+ <button id="cloudBackup" class="btn alt" type="button" data-cl-en="Download a copy of my workspace" data-cl-zh="下载当前工作区副本" hidden></button>
+ <button id="cloudDiscard" class="btn alt" type="button" data-cl-en="Discard unsaved edits and reload" data-cl-zh="放弃未保存的更改并重新加载" hidden></button>
+ <form id="cloudPw">
+  <h3 data-cl-en="Change password" data-cl-zh="修改密码"></h3>
+  <label><span data-cl-en="Current password" data-cl-zh="当前密码"></span><input id="cloudCurrent" type="password" autocomplete="current-password" required></label>
+  <label><span data-cl-en="New password" data-cl-zh="新密码"></span><input id="cloudNext" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+  <button class="btn" type="submit" data-cl-en="Save password" data-cl-zh="保存密码"></button>
+ </form>
+ <p id="cloudFeedback" role="status"></p>
+</dialog>
+</body>
+</html>

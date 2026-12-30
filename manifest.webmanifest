@@ -1,0 +1,16 @@
+{
+  "name": "CargoLink",
+  "short_name": "CargoLink",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#17122b",
+  "background_color": "#0b0918",
+  "icons": [
+    {
+      "src": "assets/images/cargolink.6d797ad8f0.png",
+      "type": "image/png",
+      "sizes": "256x256"
+    }
+  ]
+}
