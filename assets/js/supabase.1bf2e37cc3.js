@@ -27,7 +27,7 @@ const CargoCloud=(()=>{
    file:['Could not transfer the file. Check the file and connection.','文件传输失败，请检查文件和网络。'],
    limit:['This upload is too large. Select a smaller file.','上传内容过大，请选择较小的文件。'],
    bulk_loss:['A large deletion was blocked.','已阻止批量删除。'],
-   conflict:['Someone changed the same record. Your edits are still in this tab. Download a copy before reloading the server version.','其他人已更改同一条记录。您的更改仍保留在本页，重新加载前请下载副本。'],
+   conflict:['Someone else edited the same record. Your changes are still in this tab. Copy any details you need before reloading.','其他人已修改同一条记录。您的修改仍保留在本页，请在重新加载前复制需要保留的内容。'],
    network:['Cannot reach Supabase. Check your connection and retry.','无法连接 Supabase，请检查网络后重试。'],
    server:['Supabase could not complete the request. Please retry.','Supabase 未能完成请求，请重试。']
  };
@@ -35,17 +35,21 @@ const CargoCloud=(()=>{
  const error=code=>Object.assign(new Error(code),{code});
  let token='',revision=-1,base={},active=false,actor=null,writing=null,polling=null,
    timer=0,pollTimer=0,retryTimer=0,problem=null,state='idle',dirty=false,applying=false,closing=false;
- let syncingAccount=false,lastSynced=0,edits=0,rotation=false,deferRender=false,signInName='';
- const langStatus={ok:['Synced','已同步'],saving:['Saving…','保存中…'],loading:['Connecting…','连接中…'],error:['Not saved · Retry','未保存 · 重试'],offline:['Offline · Retry','连接中断 · 重试'],conflict:['Check edits','检查更改'],idle:['Supabase','Supabase']};
+ let syncingAccount=false,edits=0,rotation=false,deferRender=false,signInName='';
+ const langStatus={ok:['Synced','已同步'],saving:['Saving','保存中'],loading:['Connecting','连接中'],error:['Changes not saved','未保存'],offline:['Offline','已离线'],conflict:['Conflicting changes','更改冲突'],idle:['Connecting','连接中']};
  function show(s){
-   state=s;badge.dataset.state=s;badge.querySelector('span').textContent=label(...langStatus[s]);
-   badge.title=problem?say(problem):label('Supabase · account and sync','Supabase · 账号与同步');
-   const status=$('#cloudInfo');
-   status.textContent=problem?say(problem):label('Connected to Supabase','已连接到 Supabase')+(lastSynced?' · '+new Date(lastSynced).toLocaleTimeString():'');
-   $('#cloudDiscard').hidden=!dirty||!problem;
-   $('#cloudBackup').hidden=!dirty&&actor?.role!=='Admin';
-   $('#cloudRetry').hidden=!problem;
-   $('#cloudRetry').disabled=!!problem&&problem.code==='conflict';
+   state=s;
+   const visible=navigator.onLine===false?'offline':s;
+   badge.dataset.state=visible;
+   const text=label(...langStatus[visible]);
+   const status=badge.querySelector('span');
+   if(status.textContent!==text)status.textContent=text;
+   if(!$('#cloudRecovery').hidden){
+     $('#cloudInfo').textContent=problem?say(problem):text;
+     $('#cloudReauth').hidden=problem?.code!=='session';
+     $('#cloudDiscard').hidden=!dirty||!problem;
+     $('#cloudRetry').hidden=!problem||problem.code==='conflict';
+   }
  }
  async function call(action,body={},useToken=token){
    // The login body is JSON text. It has no custom session header, so a
@@ -265,13 +269,14 @@ const CargoCloud=(()=>{
  function notify(){
    try{liveSyncChannel?.postMessage({type:'cloud-committed',sourceId:liveSyncId,at:Date.now()})}catch{}
  }
- function clearError(){problem=null;lastSynced=Date.now();clearTimeout(retryTimer);show(dirty?'saving':'ok')}
+ function clearError(){problem=null;clearTimeout(retryTimer);show(dirty?'saving':'ok')}
  function report(e){
    problem=e;
    if(e?.code==='session'&&!dirty){end(false,true);return}
    show(e?.code==='conflict'?'conflict':dirty?'error':'offline');
    if(dirty){
-     try{showRequirementToast(say(e))}catch{}
+     if(['conflict','session'].includes(e?.code)&&!dialog.open&&!closing)openPanel();
+     else try{showRequirementToast(say(e))}catch{}
      if(['network','server'].includes(e?.code)){
        clearTimeout(retryTimer);retryTimer=setTimeout(()=>flush().catch(()=>{}),12000);
      }
@@ -389,6 +394,7 @@ const CargoCloud=(()=>{
    if(dirty&&!expired){
      try{await flush()}catch{closing=false;openPanel();return}
    }
+   closeMenu();if(dialog.open)dialog.close();
    const oldToken=token;
    if(share&&actor)try{window.cargoLinkAuthChannel?.postMessage({type:'logout',username:actor.u,at:Date.now(),sourceId:liveSyncId})}catch{}
    active=false;token='';clearTimeout(pollTimer);clearTimeout(retryTimer);
@@ -466,54 +472,75 @@ const CargoCloud=(()=>{
      }catch(e){showMsg($('#msg'),say(e))}finally{submit.disabled=false}
    };
  }
- function openPanel(){
-   out.textContent='';$('#cloudPw').reset();show(state);
-   $('#cloudName').textContent=(signInName||actor?.u||'')+' · Supabase';
-   dialog.showModal();
+ const accountButton=$('#accountToggle'),menu=$('#accountMenu');
+ const passwordItem=$('#changePassword'),logoutItem=$('#logout');
+ const menuItems=[passwordItem,logoutItem];
+ function closeMenu(restore=false){
+   if(menu.hidden)return;
+   menu.hidden=true;
+   accountButton.setAttribute('aria-expanded','false');
+   if(restore)accountButton.focus({preventScroll:true});
  }
- function saveBundle(bundle,name){
-   const a=document.createElement('a');
-   a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:'application/json'}));
-   a.download='CargoLink-'+name+new Date().toISOString().slice(0,10)+'.json';a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+ function openMenu(index=0){
+   if(!active||closing)return;
+   menu.hidden=false;
+   accountButton.setAttribute('aria-expanded','true');
+   menuItems[index].focus({preventScroll:true});
  }
- async function download(){
-   const button=$('#cloudBackup'),current=token;
-   if(button.disabled)return;
-   button.disabled=true;
-   try{
-     const data=snapshot(),refs=collectRefs(data);
-     const bundle={type:'CargoLinkCloudExport',version:2,revision,exportedAt:new Date().toISOString(),pending:dirty,data,files:{}};
-     let count=0;
-     const progress=()=>out.textContent=label('Preparing files','准备文件')+' · '+count+' / '+refs.size;
-     progress();
-     try{
-       await transfer(refs,async ref=>{
-         const url=await resolveFile(ref);
-         if(!url)throw error('file');
-         bundle.files[ref]=url;++count;progress();
-       });
-     }catch(e){
-       // If editing offline, preserve all local changes even when a remote
-       // attachment is unavailable. Keep this distinct from a full backup.
-       if(!bundle.pending||!active||closing||current!==token)throw e;
-       for(const ref of refs){
-         const cached=cloudCache.contents.get(ref)||fileCache.get(ref);
-         if(cached)bundle.files[ref]=cached;
-       }
-       bundle.type='CargoLinkPendingEdits';
-       bundle.missingFiles=[...refs].filter(ref=>!bundle.files[ref]);
-       saveBundle(bundle,'pending-edits-');
-       out.textContent=label('Saved pending edits and available attachments. Reconnect to download a full copy.','已保存未同步的更改和可用附件。重新连接后可下载完整副本。');
-       return;
+ function resetPanel(){
+   $('#cloudPw').reset();
+   $('#cloudRetryPw').value='';
+   out.textContent='';
+   out.removeAttribute('data-ok');
+ }
+ function openPanel(kind='sync'){
+   const change=kind==='password';
+   closeMenu(true);
+   resetPanel();
+   $('#cloudName').textContent=change?label('Change password','修改密码'):label('Workspace sync','工作区同步');
+   $('#cloudPw').hidden=!change;
+   $('#cloudRecovery').hidden=change;
+   $('#cloudNext').minLength=actor?.u==='Admin'?12:8;
+   show(state);
+   if(!dialog.open)dialog.showModal();
+   if(change)$('#cloudCurrent').focus();
+   else if(problem?.code==='session')$('#cloudRetryPw').focus();
+ }
+ function bindAccountMenu(){
+   accountButton.onclick=()=>menu.hidden?openMenu():closeMenu(true);
+   accountButton.onkeydown=e=>{
+     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+       e.preventDefault();openMenu(e.key==='ArrowUp'?1:0);
      }
-     if(!active||closing||current!==token)return;
-     saveBundle(bundle,'');
-     out.textContent=label('Copy ready.','副本已准备就绪。');
-   }catch(e){out.textContent=label('Copy incomplete. Retry the download. ','导出未完成，请重试。')+say(e)}
-   finally{button.disabled=false}
+   };
+   menu.onkeydown=e=>{
+     const index=menuItems.indexOf(document.activeElement);
+     if(e.key==='Tab'){closeMenu(true);return}
+     if(e.key==='Escape'){
+       e.preventDefault();e.stopPropagation();closeMenu(true);return;
+     }
+     if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+       e.preventDefault();
+       const next=e.key==='Home'?0:e.key==='End'?1:index===0?1:0;
+       menuItems[next].focus({preventScroll:true});
+     }
+   };
+   const outside=e=>{
+     if(!menu.hidden&&!accountButton.parentElement.contains(e.target))closeMenu();
+   };
+   document.addEventListener('pointerdown',outside,true);
+   document.addEventListener('focusin',outside,true);
+   document.addEventListener('click',outside,true);
+   window.addEventListener('popstate',()=>closeMenu());
+   passwordItem.onclick=()=>openPanel('password');
+   // Keep the existing sign-out handler, including the final save and cross-tab logout.
+   logoutItem.addEventListener('click',()=>closeMenu(true),true);
+   $('#cloudClose').onclick=()=>dialog.close();
+   dialog.addEventListener('close',resetPanel);
  }
  function translate(){
+   accountButton.setAttribute('aria-label',label('Account menu','账户菜单'));
+   $('#cloudClose').setAttribute('aria-label',label('Close','关闭'));
    for(const el of document.querySelectorAll('[data-cl-en]'))el.textContent=label(el.dataset.clEn,el.dataset.clZh);
    show(state);
  }
@@ -544,21 +571,19 @@ const CargoCloud=(()=>{
    $('#cancelFirst').onclick=()=>{rotate(false);form.reset();$('#user').focus()};
    $('#staffTab').addEventListener('click',()=>rotate(false));
    $('#clientTab').addEventListener('click',()=>rotate(false));
-   $('#cloudClose').onclick=()=>dialog.close();
-   badge.onclick=openPanel;
-   $('#cloudBackup').onclick=download;
+   bindAccountMenu();
    $('#cloudRetry').onclick=async()=>{
      if(problem?.code==='session'){
        if(!dirty){end(false,true);return}
-       const pw=$('#cloudCurrent').value;
-       if(!pw){out.textContent=label('Enter your current password below, then press Retry sync.','请在下方输入当前密码，然后选择重新同步。');$('#cloudCurrent').focus();return}
+       const pw=$('#cloudRetryPw').value;
+       if(!pw){out.textContent=label('Enter your current password to retry.','请输入当前密码后重试。');$('#cloudRetryPw').focus();return}
        try{
          const auth=await call('login',{username:signInName||actor.u,password:pw,mode:actor.role==='Client'?'client':'staff'},'');
          if(!auth.token||auth.user?.u!==actor.u)throw error('session');
-         token=auth.token;sessionStorage.setItem(authKey,token);persistSession(actor);$('#cloudCurrent').value='';problem=null;
+         token=auth.token;sessionStorage.setItem(authKey,token);persistSession(actor);$('#cloudRetryPw').value='';problem=null;
        }catch(e){out.textContent=say(e);return}
      }
-     try{await flush();await pull(true)}catch(e){out.textContent=say(e)}
+     try{await flush();await pull(true);if(!problem&&dialog.open&&!$('#cloudRecovery').hidden)dialog.close()}catch(e){out.textContent=say(e)}
    };
    $('#cloudDiscard').onclick=()=>{
      if(confirm(label('Discard unsaved edits and reload from Supabase?','放弃未保存的修改并从 Supabase 重新加载？'))){
@@ -567,16 +592,23 @@ const CargoCloud=(()=>{
    };
    $('#cloudPw').onsubmit=async e=>{
      e.preventDefault();
-     const btn=e.target.querySelector('button');btn.disabled=true;
+     const btn=e.target.querySelector('button');
+     if(btn.disabled||e.target.hidden)return;
+     btn.disabled=true;out.textContent='';out.removeAttribute('data-ok');
      try{
        await call('password',{oldPassword:$('#cloudCurrent').value,password:$('#cloudNext').value});
-       e.target.reset();out.textContent=label('Password changed.','密码已更改。');
+       e.target.reset();out.dataset.ok='';out.textContent=label('Password changed.','密码已更改。');
      }catch(e){out.textContent=say(e)}finally{btn.disabled=false}
    };
    if(liveSyncChannel)liveSyncChannel.onmessage=e=>{if(e.data?.type==='cloud-committed')schedulePull(100)};
    window.addEventListener('beforeunload',e=>{if(dirty&&!closing){e.preventDefault();e.returnValue=''}});
    window.addEventListener('focus',()=>{if(active&&!closing)schedulePull(200)});
-   window.addEventListener('online',()=>{if(active)dirty?flush().catch(()=>{}):schedulePull(50)});
+   window.addEventListener('offline',()=>{if(active&&!closing)show(state)});
+   window.addEventListener('online',()=>{
+     if(!active||closing)return;
+     if(!problem||problem.code==='network')show(dirty?'saving':'loading');
+     if(dirty)flush().catch(()=>{});else schedulePull(50);
+   });
    document.addEventListener('visibilitychange',()=>{
      if(!active)return;
      if(document.hidden&&dirty)flush().catch(()=>{});else if(!document.hidden)schedulePull(100);
